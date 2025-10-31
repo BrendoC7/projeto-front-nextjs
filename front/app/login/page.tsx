@@ -1,19 +1,45 @@
-import { GalleryVerticalEnd } from "lucide-react"
+'use client'
+import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input"
+import { redirect} from "next/navigation"
+import { useState } from "react";
+import { Spinner } from "@/components/ui/spinner";
 
-import { LoginForm } from "@/components/login-form"
+export default function LoginForm() {
 
-export default function LoginPage() {
-  return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <a href="#" className="flex items-center gap-2 self-center font-medium">
-          <div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
-            <GalleryVerticalEnd className="size-4" />
-          </div>
-          Acme Inc.
-        </a>
-        <LoginForm />
-      </div>
-    </div>
+  const [loading, setloading] = useState(false)
+  const [error, setError] = useState("")
+
+  function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get("email") as string;
+    const senha = formData.get("senha") as string;
+
+    authClient.signIn.email({
+      email: email,
+      password: senha
+    },
+    {
+      onSuccess: () => redirect("/dashboard"),
+      onRequest: () => setloading(true),
+      onResponse:() => setloading(false),
+      onError: (ctx) => setError(ctx.error.message)
+    }
+
   )
+  }
+
+  return (
+  <form onSubmit={handleLogin}>
+    <Input name="email" />
+    <Input name="senha" />
+    <Button disabled={loading}>
+      {loading ? <Spinner /> : "Login"}
+    </Button>
+    {error && error}
+  </form>
+  )
+
 }
